@@ -14,8 +14,10 @@ export interface DatosEmailConfirmacion {
   personas: number;
   total: string; // "$225.000"
   abono: string;
-  saldo: string;
-  /** La estadía quedó pagada con el abono (reservas de 1 noche con abono de 1 noche). */
+  /** Lo pagado según los pagos registrados; null si no hay ninguno (reserva confirmada a mano). */
+  pagado: string | null;
+  saldo: string; // total menos lo pagado
+  /** La estadía ya está pagada completa. */
   saldoCero: boolean;
   instruccionesLlegada: string | null;
   politicaCancelacion: string | null;
@@ -47,7 +49,10 @@ export function ConfirmacionReserva(d: DatosEmailConfirmacion) {
             ¡Tu reserva está confirmada, {d.nombreHuesped}!
           </Heading>
           <Text style={{ color: c.tintaSuave, fontSize: 15, margin: "0 0 20px" }}>
-            Recibimos el abono de {d.abono}. Te esperamos en {d.cabana}.
+            {d.pagado
+              ? `Recibimos el abono de ${d.pagado}.`
+              : `Aún no registramos el pago del abono de ${d.abono}. Coordínalo con la cabaña; si ya lo pagaste, avísale.`}{" "}
+            Te esperamos en {d.cabana}.
           </Text>
 
           <Section style={{ backgroundColor: c.nieve, borderRadius: 20, overflow: "hidden", border: `1px solid ${c.papelHondo}` }}>
@@ -70,10 +75,14 @@ export function ConfirmacionReserva(d: DatosEmailConfirmacion) {
               <Text style={{ fontSize: 15, margin: 0 }}>
                 Total: <strong>{d.total}</strong>
                 <br />
-                <span style={{ color: c.musgo }}>Abono pagado: {d.abono}</span>
+                {d.pagado ? (
+                  <span style={{ color: c.musgo }}>Abono pagado: {d.pagado}</span>
+                ) : (
+                  <span style={{ color: c.madera }}>Abono pendiente: {d.abono}</span>
+                )}
                 <br />
                 <span style={{ color: c.tintaSuave }}>
-                  {d.saldoCero ? "Estadía pagada completa." : `Saldo pendiente: ${d.saldo} (se paga directo a la cabaña)`}
+                  {d.saldoCero ? "Estadía pagada completa." : `Saldo pendiente: ${d.saldo} (${d.pagado ? "" : "incluye el abono; "}se paga directo a la cabaña)`}
                 </span>
               </Text>
             </Section>

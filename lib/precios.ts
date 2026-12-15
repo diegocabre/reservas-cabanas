@@ -192,3 +192,8 @@ export function describirAbono(regla: ReglaAbono): string {
 export function saldoReserva(r: { total: number; abono: number }): number {
   return r.total - r.abono;
 }
+
+/** Lo realmente pagado (solo pagos aprobados). Una reserva confirmada a mano puede no tener ninguno. */
+export function montoPagado(pagos: { estado: string; monto: number }[]): number {
+  return pagos.reduce((suma, p) => (p.estado === "aprobado" ? suma + p.monto : suma), 0);
+}

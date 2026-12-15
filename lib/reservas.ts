@@ -6,7 +6,7 @@ import { generarCodigoReserva } from "@/lib/codigo";
 import { cerrojoCabana, codigoPostgres, TRASLAPE_RESERVA } from "@/lib/errores-db";
 import { hoyEnChile, ocultarEmail } from "@/lib/formato";
 import { enModoPrueba } from "@/lib/sitio";
-import { aFechaIso, calcularAbono, calcularPrecio, ErrorPrecio, nochesEntre, type TarifaPrecio } from "@/lib/precios";
+import { aFechaIso, calcularAbono, calcularPrecio, ErrorPrecio, montoPagado, nochesEntre, type TarifaPrecio } from "@/lib/precios";
 import { tieneCuentaConectada } from "@/lib/mercadopago-cuentas";
 import { bloqueoReserva, SELECT_PUBLICACION } from "@/lib/publicacion";
 import { enlaceWhatsapp, mensajeConsultaReserva } from "@/lib/whatsapp";
@@ -319,7 +319,7 @@ export async function obtenerReservaPublica(codigo: string) {
       expiraEn: true,
       aprobadaEn: true,
       esPrueba: true,
-      pagos: { select: { estado: true } },
+      pagos: { select: { estado: true, monto: true } },
       cabana: {
         select: {
           nombre: true,
@@ -357,6 +357,7 @@ export async function obtenerReservaPublica(codigo: string) {
     emailOculto: ocultarEmail(huespedEmail),
     prueba: esPrueba,
     pagoEnProceso: pagos.some((p) => p.estado === "pendiente"),
+    pagado: montoPagado(pagos),
     aprobada: aprobadaEn !== null,
     vencida: plazoVencido(reserva, new Date()),
   };

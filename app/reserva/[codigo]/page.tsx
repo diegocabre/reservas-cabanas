@@ -241,9 +241,15 @@ export default async function PaginaReserva({ params, searchParams }: PageProps<
 
         {reserva.estado === "confirmada" && (
           <div className="mt-6 rounded-3xl border border-musgo/30 bg-musgo/10 p-5 text-center">
-            <p className="font-semibold text-musgo">Recibimos el abono de {formatearCLP(reserva.abono)}.</p>
+            <p className="font-semibold text-musgo">
+              {reserva.pagado > 0
+                ? `Recibimos el abono de ${formatearCLP(reserva.abono)}.`
+                : `Abono pendiente: ${formatearCLP(reserva.abono)}.`}
+            </p>
             <p className="mt-1 text-sm text-tinta-suave">
-              {saldoReserva(reserva) > 0
+              {reserva.pagado === 0
+                ? "Tus fechas están reservadas, pero aún no registramos el pago del abono. Coordínalo con la cabaña; si ya lo pagaste, avísale."
+                : saldoReserva(reserva) > 0
                 ? `Tus fechas están reservadas. El saldo de ${formatearCLP(saldoReserva(reserva))} se paga directo a la cabaña.`
                 : "Tus fechas están reservadas y la estadía quedó pagada completa."}
             </p>

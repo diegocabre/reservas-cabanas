@@ -3,7 +3,7 @@ import { ConfirmacionReserva, type DatosEmailConfirmacion } from "@/emails/confi
 import { ReservaApartada } from "@/emails/reserva-apartada";
 import { db } from "@/lib/db";
 import { formatearCLP, formatearFechaLarga, formatearHora } from "@/lib/formato";
-import { aFechaIso, nochesEntre, saldoReserva } from "@/lib/precios";
+import { aFechaIso, montoPagado, nochesEntre } from "@/lib/precios";
 import { urlDelSitio } from "@/lib/sitio";
 import { enlaceWhatsapp, mensajeReserva } from "@/lib/whatsapp";
 import { registrar, detalleError } from "@/lib/registro";
@@ -109,6 +109,7 @@ export async function enviarEmailsReservaConfirmada(codigo: string): Promise<voi
         total: true,
         abono: true,
         esPrueba: true,
+        pagos: { select: { estado: true, monto: true } },
         huespedNombre: true,
         huespedEmail: true,
         huespedTelefono: true,
@@ -139,6 +140,7 @@ export async function enviarEmailsReservaConfirmada(codigo: string): Promise<voi
     const checkOut = aFechaIso(r.checkOut);
     const nombre = r.huespedNombre.split(/\s+/)[0];
     const prueba = r.esPrueba;
+    const pagado = montoPagado(r.pagos);
 
     const datos: DatosEmailConfirmacion = {
       codigo: r.codigo,
@@ -154,8 +156,9 @@ export async function enviarEmailsReservaConfirmada(codigo: string): Promise<voi
       personas: r.adultos + r.ninos,
       total: formatearCLP(r.total),
       abono: formatearCLP(r.abono),
-      saldo: formatearCLP(saldoReserva(r)),
-      saldoCero: saldoReserva(r) === 0,
+      pagado: pagado > 0 ? formatearCLP(pagado) : null,
+      saldo: formatearCLP(r.total - pagado),
+      saldoCero: r.total === pagado,
       instruccionesLlegada: propiedad.instruccionesLlegada,
       politicaCancelacion: propiedad.politicaCancelacion,
       urlReserva: new URL(`/reserva/${r.codigo}`, urlDelSitio()).toString(),
@@ -192,7 +195,7 @@ export async function enviarEmailsReservaConfirmada(codigo: string): Promise<voi
           `Nueva reserva confirmada: ${r.codigo}`,
           `${cabana.nombre}, del ${datos.llegada} al ${datos.salida} (${datos.noches} noches, ${datos.personas} personas).`,
           `Huésped: ${r.huespedNombre} · ${r.huespedTelefono} · ${r.huespedEmail}`,
-          `Total ${datos.total} · abono pagado ${datos.abono} · saldo por cobrar ${datos.saldo}.`,
+          `Total ${datos.total} · ${datos.pagado ? `abono pagado ${datos.pagado}` : `abono pendiente ${datos.abono} (sin pago registrado)`} · saldo por cobrar ${datos.saldo}.`,
           datos.urlReserva,
         ].join("\n"),
       });

@@ -19,6 +19,7 @@ const html = await render(
     personas: 4,
     total: "$200.000",
     abono: "$100.000",
+    pagado: "$100.000",
     saldo: "$100.000",
     saldoCero: false,
     instruccionesLlegada:
