@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EnlaceMiReserva } from "@/components/enlace-mi-reserva";
 import Image from "next/image";
 import logo from "@/public/dys-reservas-claro.png";
+import { SeccionDuenos } from "@/components/seccion-duenos";
 import { TarjetaPropiedad } from "@/components/tarjeta-propiedad";
 import { obtenerDirectorio } from "@/lib/cabanas";
 
@@ -26,7 +27,7 @@ export default async function Inicio() {
   const propiedades = await obtenerDirectorio();
 
   return (
-    <main className="flex-1 pb-16">
+    <main className="flex-1">
       <header className="mx-auto max-w-6xl px-5 pt-10 pb-8 text-center md:px-6 md:pt-16 md:pb-12">
         <Image src={logo} alt="DyS Reservas" sizes="112px" priority className="mx-auto size-24 rounded-2xl md:size-28" />
         <h1 className="mt-5 font-display text-[2.4rem] leading-[1.05] font-semibold text-balance text-tinta md:text-6xl">
@@ -51,6 +52,8 @@ export default async function Inicio() {
         )}
         <EnlaceMiReserva className="mt-10 text-center" />
       </section>
+
+      <SeccionDuenos />
     </main>
   );
 }
