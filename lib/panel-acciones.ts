@@ -7,6 +7,7 @@
 import { cerrojoCabana, codigoPostgres, TRASLAPE_RESERVA } from "@/lib/errores-db";
 import {
   NOMBRE_MEDIO,
+  tienePlazo,
   validarMotivo,
   validarPagoSaldo,
   validarTransicion,
@@ -159,6 +160,10 @@ export function registrarPago(
         pagadoEn: new Date(`${pago.fecha}T12:00:00Z`),
       },
     });
+    // Con un pago registrado, el plazo para pagar deja de aplicar: si no, el cron expiraba (y avisaba
+    // "no pagó a tiempo") reservas que sí tenían su pago. La reserva sigue reteniendo las fechas hasta
+    // que el dueño la confirma o la cancela.
+    if (tienePlazo(r.estado)) await tx.reserva.update({ where: { id: r.id }, data: { expiraEn: null } });
     await auditar(tx, admin, {
       reservaId: r.id,
       accion: "registrar_pago",

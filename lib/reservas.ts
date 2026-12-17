@@ -94,17 +94,20 @@ type ClienteDb = Pick<typeof db, "reserva">;
  * - Solicitudes `pendiente_aprobacion` (el dueño no respondió) y `aprobada_pendiente_pago` (no pagó el
  *   link) → `expirada`. Los avisos de expiración los envía el cron (lib/aprobacion.ts), marcando
  *   `expiracion_avisada_en`, así no importa quién la expiró.
+ * Las que ya tienen un pago aprobado no se tocan: las resuelve el dueño desde el panel.
  * La usan el cron (todas las cabañas) y crearReservaWeb (una cabaña, dentro de su transacción).
  * Devuelve cuántas reservas expiró.
  */
 export async function expirarReservasVencidas(cliente: ClienteDb = db, ahora = new Date(), cabanaId?: string) {
   const deLaCabana = cabanaId ? { cabanaId } : {};
+  // Una reserva con un pago aprobado (por ejemplo, registrado a mano en el panel) nunca se expira sola.
+  const sinPagoAprobado = { pagos: { none: { estado: "aprobado" as const } } };
   const canceladas = await cliente.reserva.updateMany({
-    where: { estado: "pendiente_pago", expiraEn: { lt: ahora }, ...deLaCabana },
+    where: { estado: "pendiente_pago", expiraEn: { lt: ahora }, ...sinPagoAprobado, ...deLaCabana },
     data: { estado: "cancelada" },
   });
   const expiradas = await cliente.reserva.updateMany({
-    where: { estado: { in: ["pendiente_aprobacion", "aprobada_pendiente_pago"] }, expiraEn: { lt: ahora }, ...deLaCabana },
+    where: { estado: { in: ["pendiente_aprobacion", "aprobada_pendiente_pago"] }, expiraEn: { lt: ahora }, ...sinPagoAprobado, ...deLaCabana },
     data: { estado: "expirada" },
   });
   return canceladas.count + expiradas.count;
