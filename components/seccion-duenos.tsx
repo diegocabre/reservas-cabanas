@@ -1,4 +1,4 @@
-import { OFERTAS, whatsappLink } from "@/lib/dys-links";
+import { whatsappLink } from "@/lib/dys-links";
 
 // Sección para dueños de cabañas: va al final de la portada, bajo el contenido para el huésped.
 const beneficios = [
@@ -42,7 +42,7 @@ export function SeccionDuenos() {
           ))}
         </ul>
 
-        <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div className="mt-8">
           <a
             href={whatsappLink("Hola, quiero reservas directas para mis cabañas")}
             target="_blank"
@@ -51,7 +51,6 @@ export function SeccionDuenos() {
           >
             Quiero reservas directas<span className="sr-only"> (abre WhatsApp en otra pestaña)</span>
           </a>
-          <p className="text-sm text-tinta-suave">{OFERTAS.cabanas}</p>
         </div>
       </div>
     </section>
