@@ -373,7 +373,7 @@ npm run test:db
    ```
 5. Abre un *Pull Request* explicando qué cambia y por qué.
 
-Antes de agregar una dependencia nueva, abre un *issue* para conversarlo. En `CLAUDE.md` están todas las reglas del dominio en detalle.
+Antes de agregar una dependencia nueva, abre un *issue* para conversarlo. En `docs/reglas/` están todas las reglas del dominio en detalle; `CLAUDE.md` tiene el resumen.
 
 ## Licencia
 

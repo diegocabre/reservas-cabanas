@@ -1,6 +1,6 @@
 // Disponibilidad de una cabaña, noche por noche.
 //
-// Reglas (ver CLAUDE.md):
+// Reglas (ver docs/reglas/reservas-y-precios.md):
 // - Rangos semiabiertos [desde, hasta): el día de salida queda libre para otra llegada.
 // - Ocupan noches: reservas `confirmada`, las que tienen plazo (`pendiente_pago`, solicitudes
 //   `pendiente_aprobacion` y `aprobada_pendiente_pago`) mientras no venzan, y bloqueos.

@@ -1,6 +1,6 @@
 // Cálculo de precio de una estadía con tarifas fijas todo el año (tabla Tarifa).
 //
-// Reglas (ver CLAUDE.md):
+// Reglas (ver docs/reglas/reservas-y-precios.md):
 // - Noches = check_out - check_in (check_out EXCLUSIVO). Personas = adultos + niños.
 // - El precio por noche depende de las personas y del largo de la estadía: se usa la tarifa de la
 //   cabaña cuyo tramo de personas incluye al grupo y con el mayor noches_desde que alcance. Ese
