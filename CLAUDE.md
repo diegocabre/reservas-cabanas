@@ -59,7 +59,7 @@ Lo que vale siempre:
 
 Chatbot o IA, WhatsApp Business API, boleta electrónica SII, multi-idioma, cupones, channel manager por API, registro automático de nuevas propiedades.
 
-Sincronización iCal e integración con Airbnb y Booking: etapa 2, después del piloto (plan actualizado el 4 de octubre de 2026). La tabla `CalendarioExterno` y el origen `ical` de `Bloqueo` ya existen, pero quedan sin usar. Mientras tanto, si la cabaña piloto también publica en esas plataformas, el dueño bloquea esas fechas a mano en el panel. El panel sí incluye reservas manuales (WhatsApp, teléfono) con origen `manual`.
+Sincronización iCal e integración con Airbnb y Booking: etapa 2, después del piloto. La tabla `CalendarioExterno` y el origen `ical` de `Bloqueo` ya existen, pero quedan sin usar. Mientras tanto, si la cabaña piloto también publica en esas plataformas, el dueño bloquea esas fechas a mano en el panel. El panel sí incluye reservas manuales (WhatsApp, teléfono) con origen `manual`.
 
 ## Comandos
 
