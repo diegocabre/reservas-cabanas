@@ -1,5 +1,6 @@
-// Cabeceras de seguridad (next.config.ts → headers()). Sin CSP que bloquee: solo una propuesta en
-// modo Report-Only, para evaluarla en la consola del navegador antes de aplicarla (docs/endurecimiento.md).
+// Cabeceras de seguridad (next.config.ts → headers()). La única CSP que bloquea es frame-ancestors
+// (nadie incrusta el sitio); el resto es una propuesta en modo Report-Only, para evaluarla en la consola
+// del navegador antes de aplicarla (docs/endurecimiento.md).
 
 type Cabecera = { key: string; value: string };
 
@@ -21,6 +22,8 @@ export const CSP_PROPUESTA = [
 ].join("; ");
 
 const GLOBALES: Cabecera[] = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Strict-Transport-Security", value: HSTS },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -29,15 +32,12 @@ const GLOBALES: Cabecera[] = [
 ];
 
 /**
- * Rutas con un token o un código en la URL (o el panel): nunca dentro de un iframe ajeno, sin enviar
- * la URL como referer y sin guardarse en caché. Las páginas públicas de la cabaña y de reservar no se
- * restringen: no consta que no se incrusten en otros sitios.
+ * Rutas con un token o un código en la URL (o el panel): sin enviar la URL como referer y sin
+ * guardarse en caché.
  */
 export const RUTAS_PRIVADAS = ["/admin/:path*", "/mis-datos/:path*", "/resena/:path*", "/reserva/:path*"];
 
 const PRIVADAS: Cabecera[] = [
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "Cache-Control", value: "no-store" },
 ];

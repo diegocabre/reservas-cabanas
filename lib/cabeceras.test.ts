@@ -18,30 +18,20 @@ describe("cabecerasDeSeguridad", () => {
     expect(g["Permissions-Policy"]).toMatch(/geolocation=\(\)/);
   });
 
-  it("ninguna CSP que bloquee: la propuesta va solo en Report-Only", () => {
-    for (const r of reglas) {
-      const csp = r.headers.find((h) => h.key === "Content-Security-Policy")?.value;
-      if (csp) expect(csp).toBe("frame-ancestors 'none'");
-    }
+  it("ninguna ruta se puede incrustar en un iframe; el resto de la CSP va solo en Report-Only", () => {
+    const csp = reglas.flatMap((r) => r.headers.filter((h) => h.key === "Content-Security-Policy").map((h) => [r.source, h.value]));
+    expect(csp).toEqual([["/:path*", "frame-ancestors 'none'"]]);
+    expect(valores("/:path*")["X-Frame-Options"]).toBe("DENY");
     expect(valores("/:path*")["Content-Security-Policy-Report-Only"]).toBe(CSP_PROPUESTA);
   });
 
-  it("panel y rutas con token: sin iframes, sin referer y sin caché", () => {
+  it("panel y rutas con token: sin referer y sin caché", () => {
     expect(RUTAS_PRIVADAS).toEqual(expect.arrayContaining(["/admin/:path*", "/mis-datos/:path*", "/resena/:path*"]));
     for (const ruta of RUTAS_PRIVADAS) {
       expect(valores(ruta)).toEqual({
-        "X-Frame-Options": "DENY",
-        "Content-Security-Policy": "frame-ancestors 'none'",
         "Referrer-Policy": "no-referrer",
         "Cache-Control": "no-store",
       });
-    }
-  });
-
-  it("las páginas públicas de la cabaña y de reservar no prohíben iframes", () => {
-    const privadas = RUTAS_PRIVADAS.map((r) => r.replace("/:path*", ""));
-    for (const ruta of ["/maicolpue/maicolpue", "/reservar/maicolpue/maicolpue", "/", "/mi-reserva"]) {
-      expect(privadas.some((p) => ruta === p || ruta.startsWith(`${p}/`))).toBe(false);
     }
   });
 });
